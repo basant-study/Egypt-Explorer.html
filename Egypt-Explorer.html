@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7256c7">
+<title>Egypt Explorer 🇪🇬</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#292443;background:linear-gradient(135deg,#f7f2ff,#fff0f5,#fff8e9)}
+.top{background:white;padding:15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 15px #3331;position:sticky;top:0;z-index:5}
+.top strong{color:#7256c7;font-size:18px}
+button{border:0;border-radius:13px;padding:12px 16px;background:#7256c7;color:white;font-size:14px;cursor:pointer}
+header{color:white;text-align:center;padding:55px 18px;background:linear-gradient(120deg,#382b78dd,#b84f91dd,#e7a34ddd),url("https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=1400");background-size:cover;background-position:center;border-radius:0 0 35px 35px}
+header h1{font-size:32px;text-shadow:2px 3px 8px #2228}
+header p{line-height:2;font-size:17px;max-width:650px;margin:auto}
+.intro{background:white;margin:18px 15px;padding:20px;border-radius:20px;line-height:2;box-shadow:0 5px 18px #49347718}
+.intro h2{color:#7256c7;margin-top:0}
+.search{display:flex;gap:8px;padding:15px}
+.search input{flex:1;min-width:0;padding:15px;border:2px solid #ded4ff;border-radius:13px;font-size:15px}
+h2.section-title{padding:0 15px;color:#6248ac}
+.categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:15px}
+.categories button{background:white;color:#7256c7;border:2px solid #e7dfff;min-height:55px}
+.categories button.active{background:#7256c7;color:white}
+#places{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:17px;padding:15px}
+.card{background:white;border-radius:20px;overflow:hidden;box-shadow:0 6px 22px #49347720;border-bottom:5px solid #ed78a5}
+.place-image,.image-loading{width:100%;height:205px;object-fit:cover;display:block;background:linear-gradient(135deg,#7256c7,#ed78a5,#f4bd65)}
+.image-loading{display:grid;place-items:center;color:white;font-size:16px}
+.card-content{padding:17px}
+.card h3{color:#7256c7;font-size:21px;margin:8px 0}
+.tag{display:inline-block;background:#eee8ff;color:#7256c7;padding:7px 12px;border-radius:15px;font-size:13px;margin:5px 0}
+.card p{line-height:1.9;font-size:14px}
+.more{background:#fff4f8;padding:12px;border-radius:12px;line-height:1.8;margin-top:10px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.actions a{flex:1;min-width:75px;text-align:center;text-decoration:none;background:#7256c7;color:white;border-radius:11px;padding:11px 5px;font-size:12px}
+.empty{background:white;border-radius:16px;padding:25px;text-align:center;grid-column:1/-1;line-height:2}
+footer{text-align:center;padding:30px 15px;background:linear-gradient(135deg,#7256c7,#ed78a5);color:white;margin-top:25px;border-radius:30px 30px 0 0;line-height:2}
+.small-note{text-align:center;padding:10px;color:#766b91;font-size:12px}
+@media(max-width:480px){#places{grid-template-columns:1fr}header h1{font-size:26px}}
+</style>
+</head>
+
+<body>
+<div class="top">
+<strong>🇪🇬 Egypt Explorer</strong>
+<button id="langBtn" onclick="changeLanguage()">English</button>
+</div>
+
+<header>
+<h1 id="mainTitle">اكتشف جمال مصر 🇪🇬</h1>
+<p id="subtitle">رحلة بين أسرار الحضارة المصرية القديمة، وروعة التاريخ، وسحر الطبيعة والشواطئ.</p>
+</header>
+
+<div class="intro">
+<h2 id="introTitle">✨ أهلاً بك في مصر</h2>
+<p id="introText">مصر أرض الحضارة والتاريخ، وموطن الأهرامات والمعابد العظيمة، والكنائس التاريخية والمساجد العريقة، والشواطئ الساحرة. اكتشف معنا أجمل الأماكن السياحية في مختلف محافظات مصر، وتعرّف على قصصها وأهميتها التاريخية والطبيعية.</p>
+</div>
+
+<div class="search">
+<input id="searchInput" placeholder="ابحث عن مكان أو محافظة أو معلومة..." oninput="showPlaces()">
+<button onclick="showPlaces()" id="searchBtn">بحث</button>
+</div>
+
+<h2 class="section-title" id="categoryTitle">🌍 اختار نوع السياحة</h2>
+<div class="categories">
+<button class="active" onclick="filterCategory('all',this)">🌍 كل الأماكن</button>
+<button onclick="filterCategory('ancient',this)">🏛️ آثار فرعونية</button>
+<button onclick="filterCategory('coptic',this)">✝️ سياحة قبطية</button>
+<button onclick="filterCategory('islamic',this)">🕌 سياحة إسلامية</button>
+<button onclick="filterCategory('nature',this)">🌴 طبيعة وشواطئ</button>
+</div>
+
+<h2 class="section-title" id="placesTitle">⭐ اكتشف الأماكن السياحية</h2>
+<div id="places">
+<article class="card"><div class="image-loading">🇪🇬</div><div class="card-content"><h3>جاري تجهيز الأماكن...</h3></div></article>
+</div>
+
+<div class="small-note" id="photoNote">الصور الفوتوغرافية يتم تحميلها من مكتبة ويكيميديا كومنز عبر الإنترنت.</div>
+
+<footer>
+<h3>🇪🇬 Egypt Explorer</h3>
+<p id="footerText">مصر بلد الحضارة والجمال</p>
+<p>❤️ Explore Egypt</p>
+</footer>
+
+<script>
+var english=false;
+var selectedCategory="all";
+
+var data=[
+["الجيزة","Giza","أهرامات الجيزة وأبو الهول","Giza Pyramids and Sphinx","ancient","Giza pyramids Egypt","تُعد أهرامات الجيزة من أشهر المعالم الأثرية في العالم. تضم الأهرامات الثلاثة الكبرى التي ارتبطت بالملوك خوفو وخفرع ومنقرع، إلى جانب تمثال أبي الهول الشهير. تمثل هذه الآثار إنجازاً معمارياً وهندسياً عظيماً من عصر الدولة القديمة.","The Giza Plateau is home to the three famous pyramids of Khufu, Khafre and Menkaure, as well as the Great Sphinx.","تقع في محافظة الجيزة، وتُعد من أهم مواقع التراث الأثري المصري. يمكن للزائر التعرف على تاريخ بناء الأهرامات ومشاهدة تمثال أبي الهول والمنطقة المحيطة بها.","Located in Giza Governorate, the plateau offers a remarkable journey into ancient Egyptian history."],
+["القاهرة","Cairo","المتحف المصري","Egyptian Museum","ancient","Egyptian Museum Cairo","يُعد المتحف المصري بميدان التحرير من أبرز المتاحف المتخصصة في آثار مصر القديمة. يضم مجموعات أثرية متنوعة تشمل التماثيل والتوابيت والمقتنيات التي تحكي جوانب من حياة المصريين القدماء ومعتقداتهم وفنونهم.","The Egyptian Museum in Tahrir Square houses an extensive collection of ancient Egyptian objects, statues, coffins and artifacts.","يمنح المتحف فرصة للتعرف على تطور الفن المصري القديم عبر عصور تاريخية مختلفة.","The museum offers insight into the development of ancient Egyptian art across different periods."],
+["الجيزة","Giza","المتحف المصري الكبير","Grand Egyptian Museum","ancient","Grand Egyptian Museum Giza","يقع المتحف المصري الكبير بالقرب من أهرامات الجيزة، ويُعد مشروعاً ثقافياً وأثرياً ضخماً. يضم قاعات عرض حديثة ومساحات مخصصة لعرض كنوز وآثار الحضارة المصرية القديمة، ويتميز بتصميم معماري معاصر يستلهم عناصر من تاريخ مصر.","Located near the Giza Pyramids, the Grand Egyptian Museum is a major cultural destination with modern galleries dedicated to ancient Egyptian civilization.","يجمع المتحف بين عرض التراث الأثري وأساليب العرض الحديثة والتقنيات المتحفية.","The museum combines archaeological heritage with modern exhibition design."],
+["الأقصر","Luxor","معبد الكرنك","Karnak Temple","ancient","Karnak Temple Luxor Egypt","يُعتبر مجمع معابد الكرنك من أكبر المجمعات الدينية الأثرية في مصر. تعاقب على بنائه وتوسيعه عدد من ملوك مصر القديمة، وتشتهر قاعة الأعمدة الكبرى بأعمدتها الضخمة ونقوشها التي تسجل مشاهد دينية وتاريخية.","Karnak is one of Egypt's largest ancient religious complexes. Its Great Hypostyle Hall is famous for its enormous columns and carved scenes.","يقع في مدينة الأقصر على الضفة الشرقية لنهر النيل، ويُظهر تطور العمارة الدينية المصرية عبر قرون طويلة.","Located on the east bank of the Nile in Luxor, Karnak reflects centuries of Egyptian religious architecture."],
+["الأقصر","Luxor","معبد الأقصر","Luxor Temple","ancient","Luxor Temple Egypt","يقع معبد الأقصر في قلب مدينة الأقصر، ويرتبط بتكريم الإله آمون ومظاهر الاحتفالات الدينية في مصر القديمة. يضم تماثيل ضخمة ومسلات وأعمدة ونقوشاً تعكس روعة الفن المصري القديم.","Luxor Temple stands in the heart of the city and is associated with the worship of Amun. Its statues, obelisks, columns and inscriptions showcase ancient Egyptian art.","يتميز بموقعه القريب من نهر النيل واتصاله التاريخي بمجمع معابد الكرنك عبر طريق الكباش.","It is historically connected to Karnak by the Avenue of Sphinxes."],
+["أسوان","Aswan","معبد أبو سمبل","Abu Simbel Temples","ancient","Abu Simbel temples Egypt","نحت الملك رمسيس الثاني معبدي أبو سمبل في الصخور، ويشتهر المعبد الكبير بتماثيله الأربعة الضخمة التي تزين الواجهة. ويضم الموقع أيضاً معبداً أصغر مخصصاً للملكة نفرتاري والإلهة حتحور.","Built by Ramesses II, Abu Simbel is famous for its colossal statues carved into the rock. A nearby smaller temple is dedicated to Queen Nefertari and Hathor.","نُقل المعبدان إلى موقع أعلى خلال مشروع دولي لحمايتهما من مياه بحيرة ناصر بعد بناء السد العالي.","The temples were relocated through an international rescue project to protect them from the rising waters of Lake Nasser."],
+["أسوان","Aswan","معبد فيلة","Philae Temple","ancient","Philae Temple Aswan Egypt","يُعد معبد فيلة من أجمل المعابد المصرية القديمة، وقد ارتبط بعبادة الإلهة إيزيس. يتميز بموقعه وسط المياه في منطقة أسوان، وبنقوشه وأعمدته التي تعكس جمال العمارة المصرية القديمة.","Philae Temple is associated with the goddess Isis and is admired for its beautiful columns, inscriptions and island setting near Aswan.","تم إنقاذ مجموعة معابد فيلة ونقلها إلى جزيرة أجيليكا للحفاظ عليها بعد ارتفاع مياه النيل.","The temple complex was moved to Agilkia Island to preserve it."],
+["الأقصر","Luxor","وادي الملوك","Valley of the Kings","ancient","Valley of the Kings Luxor Egypt","يقع وادي الملوك في البر الغربي للأقصر، وكان مقبرة لعدد من ملوك ونبلاء الدولة الحديثة. تشتهر مقابره برسومها الجدارية الملونة ونصوصها الدينية التي تصور رحلة الملك في العالم الآخر.","The Valley of the Kings on Luxor's west bank served as a royal burial ground during the New Kingdom. Its tombs are known for painted walls and religious texts.","من أشهر المقابر الموجودة به مقبرة الملك توت عنخ آمون، التي اكتُشفت في القرن العشرين.","One of its best-known tombs is that of Tutankhamun."],
+["القاهرة","Cairo","الكنيسة المعلقة","The Hanging Church","coptic","Hanging Church Old Cairo Egypt","تقع الكنيسة المعلقة في منطقة مصر القديمة، وهي من أشهر الكنائس القبطية التاريخية في القاهرة. تتميز بطابعها المعماري وأيقوناتها وزخارفها الخشبية، وترتبط بتاريخ طويل من التراث القبطي المصري.","The Hanging Church in Old Cairo is one of the city's best-known historic Coptic churches, admired for its architecture, icons and wooden decoration.","تُعد جزءاً مهماً من منطقة مجمع الأديان التي تضم معالم دينية وتاريخية متنوعة.","It forms part of Old Cairo's historic religious district."],
+["القاهرة","Cairo","كنيسة أبو سرجة","Abu Serga Church","coptic","Abu Serga Church Cairo Egypt","تُعد كنيسة القديسين سرجيوس وواخس، المعروفة باسم أبي سرجة، من الكنائس التاريخية المهمة في مصر القديمة. تتميز بتصميمها البازيليكي وأهميتها التراثية والدينية ضمن منطقة مجمع الأديان.","The Church of Saints Sergius and Bacchus, known as Abu Serga, is an important historic church in Old Cairo.","تُعد من أبرز المعالم القبطية التي تعكس عمق التاريخ المسيحي في مصر.","It is an important landmark in Egypt's Coptic heritage."],
+["وادي النطرون","Wadi El Natrun","أديرة وادي النطرون","Monasteries of Wadi El Natrun","coptic","Wadi El Natrun monasteries Egypt","تضم منطقة وادي النطرون عدداً من الأديرة القبطية التاريخية التي ارتبطت بتاريخ الرهبنة المسيحية في مصر. وتتميز هذه الأديرة بأسوارها وكنائسها ومبانيها التراثية ومجموعاتها الفنية.","Wadi El Natrun is home to historic Coptic monasteries that played an important role in the history of Christian monasticism in Egypt.","تُعد المنطقة من أهم مواقع التراث القبطي، وتجمع بين الهدوء الصحراوي والتاريخ الديني العريق.","The area combines a peaceful desert setting with a rich religious heritage."],
+["القاهرة","Cairo","الجامع الأزهر","Al-Azhar Mosque","islamic","Al Azhar Mosque Cairo Egypt","يُعد الجامع الأزهر من أشهر المساجد والمؤسسات العلمية الإسلامية في العالم. تأسس في العصر الفاطمي، وأصبح على مر القرون مركزاً مهماً للتعليم والعلوم الدينية واللغة العربية.","Al-Azhar Mosque was founded during the Fatimid period and became one of the world's major centers of Islamic learning.","يقع في القاهرة التاريخية، ويتميز بعمارة تجمع بين عناصر من عصور إسلامية متعددة.","Located in historic Cairo, it features architectural elements from several Islamic periods."],
+["القاهرة","Cairo","مسجد محمد علي","Muhammad Ali Mosque","islamic","Muhammad Ali Mosque Cairo Citadel","يقع مسجد محمد علي داخل قلعة صلاح الدين الأيوبي بالقاهرة، ويُعد من أبرز معالم المدينة. يتميز بقبابه ومآذنه المرتفعة وتصميمه الذي تأثر بالعمارة العثمانية.","Located inside the Citadel of Saladin, the Muhammad Ali Mosque is one of Cairo's most recognizable landmarks.","يوفر موقعه داخل القلعة إطلالات واسعة على أجزاء من القاهرة.","Its position within the Citadel offers broad views over parts of Cairo."],
+["القاهرة","Cairo","مسجد ابن طولون","Ibn Tulun Mosque","islamic","Ibn Tulun Mosque Cairo Egypt","يُعد مسجد ابن طولون من أقدم المساجد الباقية في القاهرة، ويتميز بمساحته الواسعة وساحته الداخلية ومئذنته ذات التصميم الفريد. يعكس المسجد ملامح من العمارة الإسلامية في العصر العباسي.","Ibn Tulun Mosque is one of Cairo's oldest surviving mosques, known for its large courtyard and distinctive minaret.","يمثل المسجد نموذجاً مهماً لدراسة تطور العمارة الإسلامية في مصر.","The mosque is an important example of the development of Islamic architecture in Egypt."],
+["الإسكندرية","Alexandria","قلعة قايتباي","Citadel of Qaitbay","islamic","Citadel of Qaitbay Alexandria Egypt","تقع قلعة قايتباي على ساحل البحر المتوسط في الإسكندرية، وقد شُيدت في القرن الخامس عشر في موقع يرتبط بتاريخ منارة الإسكندرية القديمة. تتميز بأسوارها وأبراجها وإطلالتها البحرية.","The Citadel of Qaitbay stands on Alexandria's Mediterranean coast. Built in the fifteenth century, it is associated with the historic site of the ancient Lighthouse of Alexandria.","تُعد من أشهر المعالم التاريخية في الإسكندرية وتجمع بين العمارة الدفاعية والموقع الساحلي.","It is one of Alexandria's best-known historic landmarks."],
+["البحر الأحمر","Red Sea","الغردقة","Hurghada","nature","Hurghada Red Sea Egypt beach","تُعد الغردقة من أشهر المدن السياحية على ساحل البحر الأحمر. تشتهر بمياهها الصافية وشواطئها والشعاب المرجانية، كما يقصدها الزوار للاستمتاع بالأنشطة البحرية والمناظر الطبيعية.","Hurghada is a popular Red Sea destination known for clear waters, beaches, coral reefs and marine activities.","تضم المدينة مناطق ساحلية ومنتجعات متعددة، وتُعد نقطة انطلاق لرحلات بحرية متنوعة.","The city offers coastal resorts and opportunities for sea excursions."],
+["جنوب سيناء","South Sinai","شرم الشيخ","Sharm El Sheikh","nature","Sharm El Sheikh Egypt beach","تقع شرم الشيخ في جنوب سيناء، وتشتهر بشواطئها ومياه البحر الأحمر والشعاب المرجانية. تجمع المدينة بين الطبيعة الساحلية والمناظر الصحراوية والجبال المحيطة.","Sharm El Sheikh in South Sinai is known for its beaches, Red Sea waters, coral reefs and surrounding desert mountains.","تضم مناطق طبيعية وسياحية متعددة، وتُعد من الوجهات المعروفة لمحبي البحر والطبيعة.","It is a well-known destination for visitors interested in coastal scenery and nature."],
+["الفيوم","Fayoum","وادي الريان","Wadi El Rayan","nature","Wadi El Rayan waterfalls Fayoum Egypt","تتميز محمية وادي الريان في الفيوم ببحيراتها وشلالاتها ومناظرها الصحراوية. وتوفر المنطقة مشاهد طبيعية متنوعة تجمع بين المياه والرمال والتكوينات الصحراوية.","Wadi El Rayan in Fayoum is known for its lakes, waterfalls and desert scenery.","تُعد من المناطق الطبيعية المميزة في الفيوم، وتشتهر بتنوع المناظر والبيئات الطبيعية.","It is one of Fayoum's distinctive natural areas."],
+["مطروح","Matrouh","واحة سيوة","Siwa Oasis","nature","Siwa Oasis Egypt","تقع واحة سيوة في الصحراء الغربية، وتتميز بعيون المياه والبحيرات المالحة وبساتين النخيل والزيتون. كما تحتفظ الواحة بطابع ثقافي محلي مميز وتراث معماري تقليدي.","Siwa Oasis in the Western Desert is known for its springs, salt lakes, palm groves, olive trees and distinctive local culture.","من أشهر معالمها قلعة شالي القديمة وبحيرات الملح والمناظر الصحراوية المحيطة.","Notable sights include the old Shali fortress, salt lakes and surrounding desert landscapes."]
+];
+
+function filterCategory(cat,btn){
+ selectedCategory=cat;
+ var buttons=document.querySelectorAll(".categories button");
+ for(var i=0;i<buttons.length;i++){buttons[i].className="";}
+ btn.className="active";
+ showPlaces();
+}
+
+function showPlaces(){
+ var box=document.getElementById("places");
+ if(!box)return;
+ var input=document.getElementById("searchInput");
+ var q=input?input.value.toLowerCase().replace(/^\s+|\s+$/g,""):"";
+ var results=[];
+ for(var i=0;i<data.length;i++){
+  var p=data[i];
+  var searchable=(p[0]+" "+p[1]+" "+p[2]+" "+p[3]+" "+p[6]+" "+p[7]+" "+p[8]+" "+p[9]+" "+p[5]).toLowerCase();
+  if(searchable.indexOf(q)!==-1&&(selectedCategory==="all"||p[4]===selectedCategory)){
+   results.push(p);
+  }
+ }
+ if(results.length===0){
+  box.innerHTML='<div class="empty">لم يتم العثور على أماكن مطابقة للبحث.</div>';
+  return;
+ }
+ var html="";
+ for(var j=0;j<results.length;j++){
+  var p=results[j];
+  var name=english?p[3]:p[2];
+  var city=english?p[1]:p[0];
+  var info=english?p[7]:p[6];
+  var extra=english?p[9]:p[8];
+  var map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p[2]+" Egypt");
+  var hotel="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Hotels near "+p[2]+" Egypt");
+  var food="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Restaurants near "+p[2]+" Egypt");
+  html+='<article class="card">'+
+  '<div class="image-loading" id="photo-'+j+'">📷 '+(english?"Loading real photo...":"جاري تحميل الصورة الحقيقية...")+'</div>'+
+  '<div class="card-content"><h3>'+name+'</h3>'+
+  '<span class="tag">📍 '+city+'</span><p>'+info+'</p>'+
+  '<div class="more"><strong>'+(english?"More information:":"معلومات إضافية:")+'</strong><p>'+extra+'</p></div>'+
+  '<div class="actions"><a href="'+map+'" target="_blank">🗺️ '+(english?"Location":"الموقع")+'</a>'+
+  '<a href="'+hotel+'" target="_blank">🏨 '+(english?"Hotels":"الفنادق")+'</a>'+
+  '<a href="'+food+'" target="_blank">🍽️ '+(english?"Restaurants":"المطاعم")+'</a></div></div></article>';
+ }
+ box.innerHTML=html;
+ for(var k=0;k<results.length;k++){loadPhoto(results[k][5],"photo-"+k);}
+}
+
+function loadPhoto(term,id){
+ var holder=document.getElementById(id);
+ if(!holder)return;
+ var url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(term+" filetype:bitmap")+"&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*";
+ var request=new XMLHttpRequest();
+ request.open("GET",url,true);
+ request.onreadystatechange=function(){
+  if(request.readyState!==4)return;
+  if(request.status===200){
+   try{
+    var result=JSON.parse(request.responseText);
+    var pages=result.query&&result.query.pages;
+    if(!pages)throw new Error("No photos");
+    var list=[];
+    for(var key in pages){if(pages.hasOwnProperty(key)){list.push(pages[key]);}}
+    var chosen=null;
+    for(var i=0;i<list.length;i++){
+     if(list[i].imageinfo&&list[i].imageinfo[0]&&list[i].imageinfo[0].thumburl){chosen=list[i];break;}
+    }
+    if(!chosen)throw new Error("No image");
+    var img=document.createElement("img");
+    img.className="place-image";
+    img.alt=term+" Egypt";
+    img.src=chosen.imageinfo[0].thumburl;
+    img.onerror=function(){
+     var current=document.getElementById(id);
+     if(current){current.innerHTML=english?"Photo unavailable":"تعذر تحميل الصورة";current.className="image-loading";}
+    };
+    if(holder.parentNode){holder.parentNode.replaceChild(img,holder);}
+   }catch(e){holder.innerHTML=english?"Photo unavailable. Check internet.":"تعذر تحميل الصورة. تأكدي من الإنترنت.";}
+  }else{
+   holder.innerHTML=english?"Photo unavailable":"تعذر تحميل الصورة";
+  }
+ };
+ request.send();
+}
+
+function changeLanguage(){
+ english=!english;
+ document.documentElement.lang=english?"en":"ar";
+ document.documentElement.dir=english?"ltr":"rtl";
+ document.getElementById("mainTitle").textContent=english?"Discover the Beauty of Egypt 🇪🇬":"اكتشف جمال مصر 🇪🇬";
+ document.getElementById("subtitle").textContent=english?"A journey through ancient civilization, history, nature and beautiful beaches.":"رحلة بين أسرار الحضارة المصرية القديمة، وروعة التاريخ، وسحر الطبيعة والشواطئ.";
+ document.getElementById("introTitle").textContent=english?"✨ Welcome to Egypt":"✨ أهلاً بك في مصر";
+ document.getElementById("introText").textContent=english?"Egypt is a land of civilization and history, home to pyramids, temples, historic churches, ancient mosques and beautiful beaches. Explore its destinations and discover their stories.":"مصر أرض الحضارة والتاريخ، وموطن الأهرامات والمعابد العظيمة، والكنائس التاريخية والمساجد العريقة، والشواطئ الساحرة. اكتشف معنا أجمل الأماكن السياحية في مختلف محافظات مصر، وتعرّف على قصصها وأهميتها التاريخية والطبيعية.";
+ document.getElementById("langBtn").textContent=english?"العربية":"English";
+ document.getElementById("searchBtn").textContent=english?"Search":"بحث";
+ document.getElementById("searchInput").placeholder=english?"Search by place, city or information...":"ابحث عن مكان أو محافظة أو معلومة...";
+ document.getElementById("categoryTitle").textContent=english?"🌍 Choose tourism type":"🌍 اختار نوع السياحة";
+ document.getElementById("placesTitle").textContent=english?"⭐ Explore tourist attractions":"⭐ اكتشف الأماكن السياحية";
+ document.getElementById("footerText").textContent=english?"Egypt: Land of history and beauty":"مصر بلد الحضارة والجمال";
+ document.getElementById("photoNote").textContent=english?"Real photographs are loaded online from Wikimedia Commons.":"الصور الفوتوغرافية يتم تحميلها من مكتبة ويكيميديا كومنز عبر الإنترنت.";
+ var labels=english?["🌍 All Places","🏛️ Ancient Sites","✝️ Coptic Tourism","🕌 Islamic Tourism","🌴 Nature & Beaches"]:["🌍 كل الأماكن","🏛️ آثار فرعونية","✝️ سياحة قبطية","🕌 سياحة إسلامية","🌴 طبيعة وشواطئ"];
+ var buttons=document.querySelectorAll(".categories button");
+ for(var i=0;i<buttons.length;i++){buttons[i].textContent=labels[i];}
+ showPlaces();
+}
+
+showPlaces();
+</script>
+</body>
+</html>
